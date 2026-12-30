@@ -43,14 +43,22 @@ jobs:
       - name: Run API tests
         run: npx playwright test tests/api --project=api
 
+      - name: Validate bank test credentials are configured
+        env:
+          BANK_TEST_EMAIL: ${{ secrets.BANK_TEST_EMAIL }}
+          BANK_TEST_PASSWORD: ${{ secrets.BANK_TEST_PASSWORD }}
+        run: |
+          if [[ -z "$BANK_TEST_EMAIL" || -z "$BANK_TEST_PASSWORD" ]]; then
+            echo "::error::Add BANK_TEST_EMAIL and BANK_TEST_PASSWORD under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
       - name: Run cross-browser UI smoke tests
         env:
           BANK_BASE_URL: ${{ vars.BANK_BASE_URL || 'https://mini-bank.testamplify.com' }}
           SHOP_BASE_URL: ${{ vars.SHOP_BASE_URL || 'https://mini-shop.testamplify.com' }}
           BANK_TEST_EMAIL: ${{ secrets.BANK_TEST_EMAIL }}
           BANK_TEST_PASSWORD: ${{ secrets.BANK_TEST_PASSWORD }}
-          SHOP_TEST_EMAIL: ${{ secrets.SHOP_TEST_EMAIL }}
-          SHOP_TEST_PASSWORD: ${{ secrets.SHOP_TEST_PASSWORD }}
         run: npx playwright test tests/cross-browser-testing/bank-smokeTest.spec.js --project=chromium --project=firefox --project=webkit --project=edge
 
       - name: Upload HTML report
