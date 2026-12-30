@@ -1,9 +1,21 @@
-export const bankUser = { email: 'testuser2@yopmail.com', password: 'Pass2005#' };
-export const shopUser = { email: 'testuser2@yopmail.com', password: 'Pass2005#' };
+const requireEnv = (name) => {
+  const value = process.env[name]?.trim();
 
-export const bankUsers = [
-    { email: 'testuser@yopmail.com', password: 'Pass2005#', expectSuccess: true },
-    { email: 'testuser2@yopmail.com', password: 'Pass2005#', expectSuccess: true },
-    { email: 'user4@yopmail.com', password: 'Wrong123#', expectSuccess: false },
-    { email: 'user5@yopmail.com', password: 'Wrong123#', expectSuccess: false },
-    ];
+  if (!value) {
+    throw new Error(
+      `Missing required environment variable "${name}". Set it in your local shell or GitHub Actions Secrets.`
+    );
+  }
+
+  return value;
+};
+
+export const getBankUser = () => ({
+  email: requireEnv("BANK_TEST_EMAIL"),
+  password: requireEnv("BANK_TEST_PASSWORD"),
+});
+
+export const getShopUser = () => ({
+  email: requireEnv("SHOP_TEST_EMAIL"),
+  password: requireEnv("SHOP_TEST_PASSWORD"),
+});
