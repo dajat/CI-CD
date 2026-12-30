@@ -11,7 +11,7 @@ test.describe('CBT Smoke – same scenarios, multiple browsers', () => {
     await shop.goto();
     await shop.assertLoaded();
     await shop.openProducts();
-    await expect(page).toHaveURL(/\\/products/);
+    await expect(page).toHaveURL(/products/);
   });
 
   test('Bank login + dashboard smoke', async ({ page }, testInfo) => {
