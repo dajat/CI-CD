@@ -35,11 +35,12 @@ export class CheckoutPage {
   }
 
   async startCheckoutFlow(creds = getShopUser()) {
-    await this.page.goto('https://mini-shop.testamplify.com/');
+    const baseUrl = process.env.SHOP_BASE_URL || 'https://mini-shop.testamplify.com';
+    await this.page.goto(new URL('/', baseUrl).toString());
     await expect(this.page).toHaveTitle(/mini/i);
     await this.addToCartFirst.click();
     await this.cartLink.click();
-    await expect(this.page).toHaveURL("https://mini-shop.testamplify.com/cart");
+    await expect(this.page).toHaveURL(new URL('/cart', baseUrl).toString());
     await this.continueCheckout.click();
 
     await this.email.fill(creds.email);
