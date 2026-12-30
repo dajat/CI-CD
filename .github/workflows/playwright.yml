@@ -1,15 +1,22 @@
-name: Playwright Tests
+name: Playwright CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main]
   pull_request:
-    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     timeout-minutes: 45
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
@@ -18,37 +25,44 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: 'npm'
+          node-version: 24
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
+      - name: Validate Playwright test discovery
+        run: npx playwright test --list
 
-      - name: Run Playwright tests
+      - name: Install Playwright browsers and system dependencies
+        run: npx playwright install --with-deps chromium firefox webkit msedge
+
+      - name: Run API tests
+        run: npx playwright test tests/api --project=api
+
+      - name: Run cross-browser UI smoke tests
         env:
-          BASE_URL: ${{ secrets.BASE_URL }}
+          BANK_BASE_URL: ${{ vars.BANK_BASE_URL || 'https://mini-bank.testamplify.com' }}
+          SHOP_BASE_URL: ${{ vars.SHOP_BASE_URL || 'https://mini-shop.testamplify.com' }}
           BANK_TEST_EMAIL: ${{ secrets.BANK_TEST_EMAIL }}
           BANK_TEST_PASSWORD: ${{ secrets.BANK_TEST_PASSWORD }}
           SHOP_TEST_EMAIL: ${{ secrets.SHOP_TEST_EMAIL }}
           SHOP_TEST_PASSWORD: ${{ secrets.SHOP_TEST_PASSWORD }}
-        run: npx playwright test tests/cross-browser-testing/bank-smokeTest.spec.js
+        run: npx playwright test tests/cross-browser-testing/bank-smokeTest.spec.js --project=chromium --project=firefox --project=webkit --project=edge
 
       - name: Upload HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-report
+          path: playwright-report/
           retention-days: 14
 
-      - name: Upload traces and videos (if any)
+      - name: Upload test results, traces, and videos
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: test-results
+          path: test-results/
           if-no-files-found: ignore
           retention-days: 30
