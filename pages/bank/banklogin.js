@@ -7,12 +7,13 @@ export class BankLoginPage {
     this.email = page.getByRole('textbox', { name: /email/i });
     this.password = page.getByLabel(/password/i);
     this.loginBtn = page.getByRole('button', { name: /login/i });
-    this.errorMsg = page.getByText(/invalid|incorrect|error/i); // loose match for failure
+    this.errorMsg = page.getByText(/invalid|incorrect|error/i);
   }
 
   async goto() {
-    await this.page.goto('https://mini-bank.testamplify.com/login');
-    await expect(this.page).toHaveURL(/\/login$/);
+    const baseUrl = process.env.BANK_BASE_URL || 'https://mini-bank.testamplify.com';
+    await this.page.goto(new URL('/login', baseUrl).toString());
+    await expect(this.page).toHaveURL(/login$/);
   }
 
   async login({ email, password }) {
