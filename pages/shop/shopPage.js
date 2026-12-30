@@ -10,7 +10,8 @@ export class ShopLandingPage {
   }
 
   async goto() {
-    await this.page.goto('https://mini-shop.testamplify.com/');
+    const baseUrl = process.env.SHOP_BASE_URL || 'https://mini-shop.testamplify.com';
+    await this.page.goto(new URL('/', baseUrl).toString());
   }
 
   async assertLoaded() {
@@ -20,6 +21,6 @@ export class ShopLandingPage {
 
   async openProducts() {
     await this.productsLink.click();
-    await expect(this.page).toHaveURL(/\/products/);
+    await expect(this.page).toHaveURL(/products/);
   }
 }
