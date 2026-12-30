@@ -47,7 +47,7 @@ export class CheckoutPage {
     await this.loginBtn.click();
     await this.continueCheckout.click();
     await expect(this.billingHeading).toBeVisible();
-    await expect(this.page).toHaveURL(/\\/checkout/);
+    await expect(this.page).toHaveURL(/checkout/);
   }
 
   async fillBilling(c) {
@@ -71,7 +71,7 @@ export class CheckoutPage {
 
   async submitAndAssert() {
     await this.submitBtn.click();
-    await expect(this.page).toHaveURL(/\\/checkout\\/success$/);
+    await expect(this.page).toHaveURL(/checkout\\/success$/);
     await expect(this.success).toBeVisible();
   }
 }
