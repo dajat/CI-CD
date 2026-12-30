@@ -26,7 +26,7 @@ export class CheckoutPage {
 
     // Payment
     this.cardNo    = page.getByRole('textbox', { name: /card number|cardno/i }).or(page.locator("input[name='cardNo']"));
-    this.expiry    = page.getByRole('textbox', { name: /expiry|mm\\/yy/i }).or(page.locator("label:has-text('Expiry') + input"));
+    this.expiry    = page.getByRole('textbox', { name: /expiry|mm.?yy/i }).or(page.locator("label:has-text('Expiry') + input"));
     this.ccv       = page.locator("input[name='ccv']");
     this.cardName  = page.getByRole('textbox', { name: /name on card|card name/i }).or(page.locator("input[name='cardName']"));
 
@@ -71,7 +71,7 @@ export class CheckoutPage {
 
   async submitAndAssert() {
     await this.submitBtn.click();
-    await expect(this.page).toHaveURL(/checkout\\/success$/);
+    await expect(this.page).toHaveURL(/checkout.*success$/);
     await expect(this.success).toBeVisible();
   }
 }
