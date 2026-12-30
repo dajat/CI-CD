@@ -27,10 +27,13 @@ jobs:
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
 
-      # Run Playwright tests
       - name: Run Playwright tests
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
+          BANK_TEST_EMAIL: ${{ secrets.BANK_TEST_EMAIL }}
+          BANK_TEST_PASSWORD: ${{ secrets.BANK_TEST_PASSWORD }}
+          SHOP_TEST_EMAIL: ${{ secrets.SHOP_TEST_EMAIL }}
+          SHOP_TEST_PASSWORD: ${{ secrets.SHOP_TEST_PASSWORD }}
         run: npx playwright test tests/cross-browser-testing/bank-smokeTest.spec.js
 
       - name: Upload HTML report
