@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { shopUser } from '../../test-data/credentials.js';
+import { getShopUser } from '../../test-data/credentials.js';
 
 export class CheckoutPage {
   constructor(page) {
@@ -26,7 +26,7 @@ export class CheckoutPage {
 
     // Payment
     this.cardNo    = page.getByRole('textbox', { name: /card number|cardno/i }).or(page.locator("input[name='cardNo']"));
-    this.expiry    = page.getByRole('textbox', { name: /expiry|mm\/yy/i }).or(page.locator("label:has-text('Expiry') + input"));
+    this.expiry    = page.getByRole('textbox', { name: /expiry|mm\\/yy/i }).or(page.locator("label:has-text('Expiry') + input"));
     this.ccv       = page.locator("input[name='ccv']");
     this.cardName  = page.getByRole('textbox', { name: /name on card|card name/i }).or(page.locator("input[name='cardName']"));
 
@@ -34,7 +34,7 @@ export class CheckoutPage {
     this.success   = page.getByText(/order is successful/i);
   }
 
-  async startCheckoutFlow(creds = shopUser) {
+  async startCheckoutFlow(creds = getShopUser()) {
     await this.page.goto('https://mini-shop.testamplify.com/');
     await expect(this.page).toHaveTitle(/mini/i);
     await this.addToCartFirst.click();
@@ -47,7 +47,7 @@ export class CheckoutPage {
     await this.loginBtn.click();
     await this.continueCheckout.click();
     await expect(this.billingHeading).toBeVisible();
-    await expect(this.page).toHaveURL(/\/checkout/);
+    await expect(this.page).toHaveURL(/\\/checkout/);
   }
 
   async fillBilling(c) {
@@ -71,7 +71,7 @@ export class CheckoutPage {
 
   async submitAndAssert() {
     await this.submitBtn.click();
-    await expect(this.page).toHaveURL(/\/checkout\/success$/);
+    await expect(this.page).toHaveURL(/\\/checkout\\/success$/);
     await expect(this.success).toBeVisible();
   }
 }
